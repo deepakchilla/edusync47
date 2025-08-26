@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 
 export default function Landing() {
+  console.log("Landing component is rendering");
   const features = [
     {
       icon: BookOpen,
