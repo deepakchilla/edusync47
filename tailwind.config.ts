@@ -27,12 +27,13 @@ export default {
 				ring: 'hsl(var(--ring))',
 				background: 'hsl(var(--background))',
 				foreground: 'hsl(var(--foreground))',
-				primary: {
-					DEFAULT: 'hsl(var(--primary))',
-					hover: 'hsl(var(--primary-hover))',
-					foreground: 'hsl(var(--primary-foreground))',
-					muted: 'hsl(var(--primary-muted))',
-				},
+			primary: {
+				DEFAULT: 'hsl(var(--primary))',
+				hover: 'hsl(var(--primary-hover))',
+				foreground: 'hsl(var(--primary-foreground))',
+				muted: 'hsl(var(--primary-muted))',
+				light: 'hsl(var(--primary-light))',
+			},
 				secondary: {
 					DEFAULT: 'hsl(var(--secondary))',
 					hover: 'hsl(var(--secondary-hover))',
