@@ -2,41 +2,73 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Definition of the design system. All colors, gradients, fonts, etc should be defined here. 
-All colors MUST be HSL.
+/* EduSync Design System - Professional Educational Platform
+All colors MUST be HSL. Modern, clean design without gradients.
 */
 
 @layer base {
   :root {
-    --background: 0 0% 100%;
-    --foreground: 222.2 84% 4.9%;
+    /* Core Background & Text */
+    --background: 0 0% 99%;
+    --foreground: 224 20% 15%;
 
+    /* Cards & Surfaces */
     --card: 0 0% 100%;
-    --card-foreground: 222.2 84% 4.9%;
+    --card-foreground: 224 20% 15%;
+    --card-border: 220 8% 92%;
 
+    /* Popover & Overlays */
     --popover: 0 0% 100%;
-    --popover-foreground: 222.2 84% 4.9%;
+    --popover-foreground: 224 20% 15%;
 
-    --primary: 222.2 47.4% 11.2%;
-    --primary-foreground: 210 40% 98%;
+    /* Primary Brand - Professional Blue */
+    --primary: 219 70% 54%;
+    --primary-hover: 219 70% 48%;
+    --primary-foreground: 0 0% 100%;
+    --primary-muted: 219 45% 95%;
 
-    --secondary: 210 40% 96.1%;
-    --secondary-foreground: 222.2 47.4% 11.2%;
+    /* Secondary Actions */
+    --secondary: 220 8% 96%;
+    --secondary-hover: 220 8% 92%;
+    --secondary-foreground: 224 20% 15%;
 
-    --muted: 210 40% 96.1%;
-    --muted-foreground: 215.4 16.3% 46.9%;
+    /* Muted Elements */
+    --muted: 220 8% 96%;
+    --muted-foreground: 224 12% 55%;
 
-    --accent: 210 40% 96.1%;
-    --accent-foreground: 222.2 47.4% 11.2%;
+    /* Accent Colors */
+    --accent: 142 52% 96%;
+    --accent-hover: 142 52% 92%;
+    --accent-foreground: 142 45% 25%;
 
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 210 40% 98%;
+    /* Status Colors */
+    --success: 142 52% 45%;
+    --success-foreground: 0 0% 100%;
+    --warning: 35 84% 55%;
+    --warning-foreground: 0 0% 100%;
+    --destructive: 0 70% 58%;
+    --destructive-foreground: 0 0% 100%;
 
-    --border: 214.3 31.8% 91.4%;
-    --input: 214.3 31.8% 91.4%;
-    --ring: 222.2 84% 4.9%;
+    /* Interactive Elements */
+    --border: 220 8% 92%;
+    --input: 220 8% 96%;
+    --input-border: 220 8% 88%;
+    --ring: 219 70% 54%;
 
-    --radius: 0.5rem;
+    /* Layout & Spacing */
+    --radius: 0.75rem;
+    --radius-sm: 0.5rem;
+    --radius-lg: 1rem;
+
+    /* Animations & Transitions */
+    --transition-smooth: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    --transition-bounce: all 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+
+    /* Shadows */
+    --shadow-sm: 0 1px 2px 0 hsl(224 20% 15% / 0.05);
+    --shadow-md: 0 4px 6px -1px hsl(224 20% 15% / 0.1), 0 2px 4px -1px hsl(224 20% 15% / 0.06);
+    --shadow-lg: 0 10px 15px -3px hsl(224 20% 15% / 0.1), 0 4px 6px -2px hsl(224 20% 15% / 0.05);
+    --shadow-hover: 0 20px 25px -5px hsl(224 20% 15% / 0.1), 0 10px 10px -5px hsl(224 20% 15% / 0.04);
 
     --sidebar-background: 0 0% 98%;
 
@@ -100,6 +132,80 @@ All colors MUST be HSL.
   }
 
   body {
-    @apply bg-background text-foreground;
+    @apply bg-background text-foreground font-inter antialiased;
+  }
+
+  /* Custom Animation Classes */
+  .animate-fade-in {
+    animation: fadeIn 0.5s ease-out;
+  }
+
+  .animate-slide-up {
+    animation: slideUp 0.4s ease-out;
+  }
+
+  .animate-bounce-in {
+    animation: bounceIn 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+  }
+
+  .hover-lift {
+    transition: var(--transition-smooth);
+  }
+
+  .hover-lift:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-hover);
+  }
+}
+
+@layer components {
+  /* EduSync Component Variants */
+  .edu-card {
+    @apply bg-card border border-card-border rounded-lg p-6 hover-lift;
+  }
+
+  .edu-button-primary {
+    @apply bg-primary hover:bg-primary-hover text-primary-foreground px-6 py-3 rounded-lg font-medium transition-all duration-200 hover:shadow-md;
+  }
+
+  .edu-button-secondary {
+    @apply bg-secondary hover:bg-secondary-hover text-secondary-foreground px-6 py-3 rounded-lg font-medium transition-all duration-200;
+  }
+
+  .edu-input {
+    @apply bg-input border border-input-border rounded-lg px-4 py-3 text-foreground placeholder:text-muted-foreground focus:ring-2 focus:ring-ring focus:border-transparent transition-all duration-200;
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes bounceIn {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
   }
 }
