@@ -1,0 +1,8 @@
+node_modules/
+node_old/
+.env
+.env.*
+!.env.example
+.vscode/
+Backend/uploads/
+*.log
