@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Camera, Save } from 'lucide-react';
-import { apiUrl } from '../config/api';
+import { apiUrl, authFetch } from '../config/api';
 
 export const getAvatarUrl = (url) => {
   if (!url) return "https://images.unsplash.com/photo-1534528741775-53994a69daeb?q=80&w=256&auto=format&fit=crop";
@@ -51,8 +51,8 @@ export default function Profile({ user, onSaveProfile }) {
       formData.append("file", profilePicture);
 
       try {
-        const response = await fetch(
-          apiUrl(`/api/users/${user.id}/profile-picture`),
+        const response = await authFetch(
+          `/api/users/${user.id}/profile-picture`,
           {
             method: "POST",
             body: formData
@@ -83,9 +83,8 @@ export default function Profile({ user, onSaveProfile }) {
           email: profileForm.email,
         };
 
-        const response = await fetch(apiUrl(`/api/users`), {
+        const response = await authFetch(`/api/users`, {
           method: "PUT",
-          headers: { "Content-Type": "application/json" },
           body: JSON.stringify(payload)
         });
 

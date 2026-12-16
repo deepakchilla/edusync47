@@ -1,11 +1,18 @@
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8082';
+export const API_BASE_URL = (
+  import.meta.env.VITE_API_BASE_URL || 'http://localhost:8082'
+).replace(/\/+$/, '');
 
-export const apiUrl = (path) => `${API_BASE_URL}${path}`;
+export function apiUrl(endpoint) {
+  if (!endpoint) return API_BASE_URL;
+  if (endpoint.startsWith('http://') || endpoint.startsWith('https://')) {
+    return endpoint;
+  }
+  const normalizedPath = endpoint.startsWith('/') ? endpoint : `/${endpoint}`;
+  return `${API_BASE_URL}${normalizedPath}`;
+}
 
-export const getAuthToken = () => localStorage.getItem('edusync_token');
-
-export const authFetch = (path, options = {}) => {
-  const token = getAuthToken();
+export async function authFetch(endpoint, options = {}) {
+  const token = localStorage.getItem('edusync_token');
   const headers = {
     ...(options.headers || {}),
   };
@@ -14,8 +21,15 @@ export const authFetch = (path, options = {}) => {
     headers['Authorization'] = `Bearer ${token}`;
   }
 
-  return fetch(apiUrl(path), {
+  // Only set JSON content-type when body is not FormData
+  if (options.body && !(options.body instanceof FormData) && !headers['Content-Type']) {
+    headers['Content-Type'] = 'application/json';
+  }
+
+  return fetch(apiUrl(endpoint), {
     ...options,
     headers,
   });
-};
+}
+
+export default API_BASE_URL;

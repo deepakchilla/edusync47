@@ -1,8 +1,9 @@
 import { useState, useEffect } from 'react';
-import LandingPage from './components/landingPage';
+import LandingPage from './components/LandingPage';
 import Login from './components/login';
 import Signup from './components/signup';
 import StudentDashboard from './components/studentdashboard';
+import FacultyDashboard from './components/facultydashboard';
 import Profile from './components/Profile';
 
 export default function App() {
@@ -42,6 +43,32 @@ export default function App() {
     setCurrentPage('landing');
   };
 
+  const renderDashboardByRole = () => {
+    const role = (user?.role || 'STUDENT').toUpperCase();
+
+    if (role === 'ADMIN') {
+      return <AdminDashboard user={user} onLogout={handleLogout} />;
+    }
+
+    if (role === 'FACULTY') {
+      return (
+        <FacultyDashboard
+          user={user}
+          onSaveProfile={(updatedUser) => setUser(updatedUser)}
+          onLogout={handleLogout}
+        />
+      );
+    }
+
+    return (
+      <StudentDashboard
+        user={user}
+        onSaveProfile={(updatedUser) => setUser(updatedUser)}
+        onLogout={handleLogout}
+      />
+    );
+  };
+
   return (
     <main className="w-full min-h-screen">
       {currentPage === 'landing' && (
@@ -65,13 +92,7 @@ export default function App() {
         />
       )}
 
-      {currentPage === 'dashboard' && (
-        <StudentDashboard
-          user={user}
-          onSaveProfile={(updatedUser) => setUser(updatedUser)}
-          onLogout={handleLogout}
-        />
-      )}
+      {currentPage === 'dashboard' && renderDashboardByRole()}
 
       {currentPage === 'profile' && (
         <Profile

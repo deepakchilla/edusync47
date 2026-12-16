@@ -2,8 +2,11 @@ package com.developer.edusync.services;
 
 import com.developer.edusync.entity.User;
 import com.developer.edusync.repositories.UserRepository;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
@@ -24,17 +27,18 @@ public class UserService {
         this.passwordEncoder = passwordEncoder;
     }
 
+    @Transactional
+    @CacheEvict(value = {"users", "userById"}, allEntries = true)
     public User registerUser(User user) {
         if (user.getEmail() == null || user.getEmail().isBlank()) {
             throw new IllegalArgumentException("Email is required");
         }
         String normalizedEmail = user.getEmail().trim().toLowerCase();
-        if (userRepository.existsByEmail(normalizedEmail)) {
+        if (userRepository.existsByEmailIgnoreCase(normalizedEmail)) {
             throw new IllegalArgumentException("Email already registered");
         }
         user.setEmail(normalizedEmail);
 
-        // Normalize blank studentId to null so multiple faculty/students without one don't collide
         if (user.getStudentId() != null && user.getStudentId().isBlank()) {
             user.setStudentId(null);
         } else if (user.getStudentId() != null) {
@@ -44,7 +48,6 @@ public class UserService {
             }
         }
 
-        // Prevent self-assigning ADMIN during public registration
         String requestedRole = user.getRole() != null ? user.getRole().trim().toUpperCase() : "STUDENT";
         if (!requestedRole.equals("STUDENT") && !requestedRole.equals("FACULTY")) {
             requestedRole = "STUDENT";
@@ -59,29 +62,44 @@ public class UserService {
         return userRepository.save(user);
     }
 
+    @Transactional
     public User loginUser(String email, String password) {
-        User user = userRepository.findByEmail(email.trim().toLowerCase())
+        if (email == null || email.isBlank() || password == null) {
+            throw new IllegalArgumentException("Invalid email or password");
+        }
+        String normalizedEmail = email.trim().toLowerCase();
+        User user = userRepository.findByEmailIgnoreCase(normalizedEmail)
                 .orElseThrow(() -> new IllegalArgumentException("Invalid email or password"));
 
         String storedPassword = user.getPassword();
-        boolean isBcrypt = storedPassword != null && storedPassword.startsWith("$2");
+        boolean isBcrypt = storedPassword != null
+                && (storedPassword.startsWith("$2a$")
+                || storedPassword.startsWith("$2b$")
+                || storedPassword.startsWith("$2y$"));
+        boolean needsSave = false;
 
         if (isBcrypt) {
             if (!passwordEncoder.matches(password, storedPassword)) {
                 throw new IllegalArgumentException("Invalid email or password");
             }
         } else {
-            // Backward compatibility for existing plaintext rows in MySQL: verify & upgrade to BCrypt
             if (storedPassword == null || !storedPassword.equals(password)) {
                 throw new IllegalArgumentException("Invalid email or password");
             }
             user.setPassword(passwordEncoder.encode(password));
-            user = userRepository.save(user);
+            needsSave = true;
         }
 
-        return user;
+        if (user.getRole() == null || user.getRole().isBlank()) {
+            user.setRole("STUDENT");
+            needsSave = true;
+        }
+
+        return needsSave ? userRepository.save(user) : user;
     }
 
+    @Transactional
+    @CacheEvict(value = {"users", "userById"}, allEntries = true)
     public User updateProfilePicture(Long id, MultipartFile file) {
         try {
             User user = userRepository.findById(id)
@@ -117,27 +135,35 @@ public class UserService {
         }
     }
 
+    @Transactional(readOnly = true)
+    @Cacheable("users")
     public List<User> getAllUsers() {
         return userRepository.findAll();
     }
 
+    @Transactional(readOnly = true)
+    @Cacheable(value = "userById", key = "#id")
     public Optional<User> getUserById(Long id) {
         return userRepository.findById(id);
     }
 
+    @Transactional(readOnly = true)
     public Optional<User> getUserByEmail(String email) {
         return userRepository.findByEmail(email);
     }
 
+    @Transactional(readOnly = true)
     public List<User> getUsersByYear(String year) {
         return userRepository.findByYear(year);
     }
 
+    @Transactional(readOnly = true)
     public Optional<User> getUserByStudentId(String studentId) {
         return userRepository.findByStudentId(studentId);
     }
 
-    // Preserves stored BCrypt password and role when profile fields are updated
+    @Transactional
+    @CacheEvict(value = {"users", "userById"}, allEntries = true)
     public User updateUser(User incoming) {
         if (incoming.getId() == null) {
             throw new IllegalArgumentException("User ID is required for update");
@@ -176,6 +202,8 @@ public class UserService {
         return userRepository.save(existing);
     }
 
+    @Transactional
+    @CacheEvict(value = {"users", "userById"}, allEntries = true)
     public User updateUserRole(Long id, String newRole) {
         User existing = userRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("User not found"));
@@ -187,6 +215,8 @@ public class UserService {
         return userRepository.save(existing);
     }
 
+    @Transactional
+    @CacheEvict(value = {"users", "userById"}, allEntries = true)
     public void deleteUser(Long id) {
         userRepository.deleteById(id);
     }

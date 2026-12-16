@@ -4,7 +4,14 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.persistence.*;
 
 @Entity
-@Table(name = "users")
+@Table(
+    name = "users",
+    indexes = {
+        @Index(name = "idx_users_role", columnList = "role"),
+        @Index(name = "idx_users_year", columnList = "academic_year"),
+        @Index(name = "idx_users_department", columnList = "department")
+    }
+)
 public class User {
 
     @Id

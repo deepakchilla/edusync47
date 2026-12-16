@@ -1,4 +1,5 @@
 import React from 'react';
+import logoNav from '../assets/logo-nav.png';
 
 export default function LandingPage({ onGetStarted, onLogin }) {
   return (
@@ -18,10 +19,12 @@ export default function LandingPage({ onGetStarted, onLogin }) {
         {/* Navbar */}
         <header className="sticky top-0 z-50 w-full bg-white/90 backdrop-blur-md backdrop-saturate-150 border-b border-white/30 shadow-[0_4px_20px_rgba(0,0,0,0.08)]">
           <div className="max-w-7xl mx-auto px-6 py-3.5 flex items-center justify-between">
-            <div className="flex items-center space-x-2">
-              <span className="text-3xl font-extrabold tracking-tight text-black">
-                Edu<span className="text-indigo-400">Sync</span>
-              </span>
+            <div className="flex items-center">
+              <img
+                src={logoNav}
+                alt="EduSync"
+                className="h-9 md:h-11 w-auto object-contain mix-blend-multiply cursor-pointer"
+              />
             </div>
 
             <nav className="hidden md:flex items-center space-x-8 text-sm font-medium text-black">
